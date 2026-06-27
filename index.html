@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasindu Liyanage | Personal Portfolio</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .skill-badge {
+            position: relative;
+            display: inline-block;
+            background: rgba(0,242,254,0.08);
+            border: 1px solid var(--glass-border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 5px;
+            color: var(--primary-neon);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .skill-badge::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%;
+            width: 60%; height: 100%;
+            background: linear-gradient(115deg, transparent, rgba(255,255,255,0.55), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+        .skill-badge:hover::before { left: 130%; }
+        .skill-badge:hover {
+            background: var(--primary-neon);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-neon);
+            transform: translateY(-2px);
+        }
+
+        #interactive-cyber-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .status-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,255,102,0.05);
+            border: 1px solid rgba(0,255,102,0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: bold;
+            color: #00ff66;
+            margin-bottom: 15px;
+            align-self: flex-start;
+            box-shadow: 0 0 10px rgba(0,255,102,0.1);
+        }
+
+        .pulse-dot {
+            width: 8px; height: 8px;
+            background-color: #00ff66;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(0,255,102,0.7);
+            animation: pulse-animation 1.6s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,255,102,0.7); }
+            70%  { transform: scale(1);    box-shadow: 0 0 0 8px rgba(0,255,102,0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,255,102,0); }
+        }
+
+        .chatbot-launcher {
+            position: fixed;
+            bottom: 25px; right: 25px;
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0,242,254,0.6);
+            z-index: 10000;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .chatbot-launcher:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 0 30px rgba(0,242,254,0.9);
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 95px; right: 25px;
+            width: 350px; height: 450px;
+            background: rgba(5,8,11,0.95);
+            border: 1px solid var(--primary-neon);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,242,254,0.2);
+            display: none;
+            flex-direction: column;
+            z-index: 10000;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+        }
+        .chatbot-header {
+            background: rgba(0,242,254,0.1);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary-neon);
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .chatbot-header .close-btn { cursor: pointer; color: #64748b; transition: color 0.3s; }
+        .chatbot-header .close-btn:hover { color: #ff5f56; }
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .msg { max-width: 85%; padding: 8px 12px; border-radius: 8px; line-height: 1.4; }
+        .msg.bot {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            color: #00ff66;
+            align-self: flex-start;
+        }
+        .msg.user {
+            background: rgba(0,242,254,0.1);
+            border: 1px solid rgba(0,242,254,0.3);
+            color: #fff;
+            align-self: flex-end;
+        }
+        .chatbot-input-area {
+            border-top: 1px solid var(--glass-border);
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            background: #020408;
+        }
+        .chatbot-input-area input {
+            flex: 1;
+            background: #050811;
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 8px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .chatbot-input-area input:focus { outline: none; border-color: var(--primary-neon); }
+        .chatbot-input-area button {
+            background: transparent;
+            border: 1px solid var(--primary-neon);
+            color: var(--primary-neon);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .chatbot-input-area button:hover { background: var(--primary-neon); color: #000; }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div id="terminal-notify" class="terminal-alert">
+        <div class="terminal-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+        </div>
+        <p class="terminal-text">> SECURE CONNECTION ESTABLISHED...</p>
+    </div>
+
+    <canvas id="matrix-canvas"></canvas>
+    <canvas id="code-rain-canvas"></canvas>
+    <canvas id="interactive-cyber-canvas"></canvas>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">Ⓟ</div>
+            <div class="logo-text">
+                <div class="logo-name">Pasindu Liyanage</div>
+                <div class="logo-title">Cyber Security Student & Ethical Hacker | Web Developer</div>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#cyber-lab">Cyber Lab</a></li>
+                <li><a href="#education">Education</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#achievements">Achievements</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li>
+                    <button id="theme-toggle" class="theme-btn">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero-section">
+        <div class="hero-container glass-card" id="tilt-card">
+            <div class="profile-img-container">
+                <div class="neon-pulse-ring"></div>
+                <img src="./profile.jpeg" alt="Pasindu Liyanage" class="profile-img">
+                <div class="glow-ring"></div>
+                <div class="floating-glow"></div>
+            </div>
+            <div class="hero-text-box">
+                <div class="status-container">
+                    <div class="pulse-dot"></div>
+                    <span>STATUS: ONLINE // AGENT_ACTIVE</span>
+                </div>
+                <span class="welcome-tag"><i class="fas fa-shield-alt"></i> SYSTEM SECURED</span>
+                <h1>Hi, I'm <span class="gradient-text">Pasindu Liyanage</span></h1>
+                <h2 class="dynamic-subtitle">Future <span id="typing-text"></span><span class="cursor">|</span></h2>
+                <p class="statement">
+                    I am a driven first-year undergraduate student pursuing a BSc (Hons) in Cyber Security at SLTC Research University. I am highly passionate about network security, ethical hacking, programming, and building secure, functional web applications.
+                </p>
+                <div class="hero-buttons">
+                    <a href="resume.html" target="_blank" class="btn download-btn"><i class="fas fa-download"></i> Download CV</a>
+                    <a href="#contact" class="btn btn-outline"><i class="fas fa-arrow-right"></i> Let's Connect</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cyber-lab" class="section bg-opacity">
+        <h2 class="section-title fade-in-section">Interactive Cyber Lab</h2>
+        <div class="card-container fade-in-section" style="justify-content:center; max-width:1100px; margin:0 auto; gap:30px;">
+
+            <div class="card" style="width:100%; max-width:480px; border-top:4px solid var(--primary-neon);">
+                <h3><i class="fas fa-terminal icon"></i> Pasindu's Core Terminal</h3>
+                <p style="font-size:13px; color:var(--sub-title); margin-bottom:10px;">Type 'help' to see available commands.</p>
+                <div id="terminal-body" style="background:#050811; border:1px solid var(--glass-border); font-family:'Courier New',monospace; font-size:14px; padding:15px; height:200px; overflow-y:auto; border-radius:6px; color:var(--primary-neon); margin-bottom:15px;">
+                    <div style="color:#64748b;">[System initialized. Connection secure.]</div>
+                    <div>guest@pasindu-portfolio:~$ </div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="terminal-input" placeholder="Enter command here..." style="flex:1; background:#050811; border:1px solid var(--glass-border); color:#fff; padding:10px; border-radius:6px; font-family:'Courier New',monospace;">
+                    <button onclick="runCommand()" class="btn" style="padding:10px 20px; font-size:14px;">Execute</button>
+                </div>
+            </div>
+
+            <div class="card" style="width:100%; max-width:480px; border-top:4px solid var(--secondary-neon);">
+                <h3><i class="fas fa-key icon"></i> Live Encryption Tool</h3>
+                <p style="font-size:13px; color:var(--sub-title); margin-bottom:15px;">Test how data encryption works in real-time.</p>
+                <input type="text" id="crypto-input" placeholder="Type a secret message..." style="width:100%; background:#050811; border:1px solid var(--glass-border); color:#fff; padding:10px; border-radius:6px; margin-bottom:15px;">
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <button onclick="encryptText()" class="btn" style="flex:1; padding:10px; font-size:14px; background:linear-gradient(45deg,var(--primary-neon),#00a8ff);">Encrypt</button>
+                    <button onclick="decryptText()" class="btn" style="flex:1; padding:10px; font-size:14px; background:linear-gradient(45deg,var(--secondary-neon),#bd00ff);">Decrypt</button>
+                </div>
+                <div style="background:rgba(5,8,11,0.7); border:1px dashed var(--glass-border); padding:12px; border-radius:6px; min-height:50px;">
+                    <span style="font-size:12px; color:var(--sub-title); display:block;">Result:</span>
+                    <strong id="crypto-output" style="color:#fff; font-family:'Courier New',monospace; word-break:break-all;">...</strong>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="education" class="section">
+        <h2 class="section-title fade-in-section">Education Details</h2>
+        <div class="card-container fade-in-section">
+            <div class="card wide-card edu-card">
+                <div class="edu-card-photo">
+                    <img src="./sltc-campus.jpg" alt="SLTC Research University Campus">
+                    <div class="edu-photo-overlay"></div>
+                    <span class="edu-year-badge">2026 — Present</span>
+                </div>
+                <div class="edu-card-body">
+                    <span class="edu-eyebrow"><i class="fas fa-graduation-cap"></i> UNDERGRADUATE</span>
+                    <h3>BSc (Hons) in Cyber Security</h3>
+                    <p class="edu-university"><i class="fas fa-university icon"></i> SLTC Research University</p>
+                    <p>Currently pursuing foundational undergraduate studies specializing in information security, programming concepts, computer networking, and system security practices.</p>
+                    <div class="edu-tags">
+                        <span class="skill-badge">Information Security</span>
+                        <span class="skill-badge">Networking</span>
+                        <span class="skill-badge">System Security</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="section bg-opacity">
+        <h2 class="section-title fade-in-section">My Skills</h2>
+        <div class="skills-ring-grid fade-in-section">
+
+            <div class="skill-ring-item">
+                <svg class="skill-ring" viewBox="0 0 120 120" data-percent="55">
+                    <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+                    <text x="60" y="66" class="ring-label">55%</text>
+                </svg>
+                <p class="ring-name"><i class="fab fa-python icon"></i> Python</p>
+            </div>
+
+            <div class="skill-ring-item">
+                <svg class="skill-ring" viewBox="0 0 120 120" data-percent="35">
+                    <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+                    <text x="60" y="66" class="ring-label">35%</text>
+                </svg>
+                <p class="ring-name"><i class="fab fa-java icon"></i> Java</p>
+            </div>
+
+            <div class="skill-ring-item">
+                <svg class="skill-ring" viewBox="0 0 120 120" data-percent="60">
+                    <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+                    <text x="60" y="66" class="ring-label">60%</text>
+                </svg>
+                <p class="ring-name"><i class="fab fa-html5 icon"></i> HTML5 & CSS3</p>
+            </div>
+
+            <div class="skill-ring-item">
+                <svg class="skill-ring" viewBox="0 0 120 120" data-percent="45">
+                    <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+                    <text x="60" y="66" class="ring-label">45%</text>
+                </svg>
+                <p class="ring-name"><i class="fab fa-js icon"></i> JavaScript</p>
+            </div>
+
+            <div class="skill-ring-item">
+                <svg class="skill-ring" viewBox="0 0 120 120" data-percent="40">
+                    <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+                    <text x="60" y="66" class="ring-label">40%</text>
+                </svg>
+                <p class="ring-name"><i class="fas fa-network-wired icon"></i> Network Security</p>
+            </div>
+
+            <div class="skill-ring-item">
+                <svg class="skill-ring" viewBox="0 0 120 120" data-percent="30">
+                    <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill" cx="60" cy="60" r="52"></circle>
+                    <text x="60" y="66" class="ring-label">30%</text>
+                </svg>
+                <p class="ring-name"><i class="fas fa-key icon"></i> Cryptography</p>
+            </div>
+
+        </div>
+
+        <div class="radar-wrapper fade-in-section">
+            <h3 class="radar-title">Skills Radar</h3>
+            <svg class="radar-chart" viewBox="0 0 400 400">
+                <polygon class="radar-grid" points="200,170 226,185 226,215 200,230 174,215 174,185"></polygon>
+                <polygon class="radar-grid" points="200,140 252,170 252,230 200,260 148,230 148,170"></polygon>
+                <polygon class="radar-grid" points="200,110 277.9,155 277.9,245 200,290 122.1,245 122.1,155"></polygon>
+                <polygon class="radar-grid" points="200,80 303.9,140 303.9,260 200,320 96.1,260 96.1,140"></polygon>
+                <polygon class="radar-grid radar-grid-outer" points="200,50 329.9,125 329.9,275 200,350 70.1,275 70.1,125"></polygon>
+                <line class="radar-axis" x1="200" y1="200" x2="200" y2="50"></line>
+                <line class="radar-axis" x1="200" y1="200" x2="329.9" y2="125"></line>
+                <line class="radar-axis" x1="200" y1="200" x2="329.9" y2="275"></line>
+                <line class="radar-axis" x1="200" y1="200" x2="200" y2="350"></line>
+                <line class="radar-axis" x1="200" y1="200" x2="70.1" y2="275"></line>
+                <line class="radar-axis" x1="200" y1="200" x2="70.1" y2="125"></line>
+                <text class="radar-scale" x="206" y="234">20</text>
+                <text class="radar-scale" x="206" y="204">40</text>
+                <text class="radar-scale" x="206" y="174">60</text>
+                <text class="radar-scale" x="206" y="144">80</text>
+                <text class="radar-scale" x="206" y="114">100</text>
+                <polygon class="radar-data" points="200,117.5 245.5,173.8 277.9,245.0 200,267.5 148.0,230.0 161.0,177.5"></polygon>
+                <circle class="radar-dot" cx="200" cy="117.5" r="5"></circle>
+                <circle class="radar-dot" cx="245.5" cy="173.8" r="5"></circle>
+                <circle class="radar-dot" cx="277.9" cy="245.0" r="5"></circle>
+                <circle class="radar-dot" cx="200" cy="267.5" r="5"></circle>
+                <circle class="radar-dot" cx="148.0" cy="230.0" r="5"></circle>
+                <circle class="radar-dot" cx="161.0" cy="177.5" r="5"></circle>
+                <text class="radar-label" x="200" y="28" text-anchor="middle">Python</text>
+                <text class="radar-label" x="345" y="105" text-anchor="start">Java</text>
+                <text class="radar-label" x="345" y="298" text-anchor="start">HTML5 &amp; CSS3</text>
+                <text class="radar-label" x="200" y="378" text-anchor="middle">JavaScript</text>
+                <text class="radar-label" x="55" y="298" text-anchor="end">Network Security</text>
+                <text class="radar-label" x="55" y="105" text-anchor="end">Cryptography</text>
+            </svg>
+        </div>
+    </section>
+
+    <section id="projects" class="section bg-opacity">
+        <h2 class="section-title fade-in-section">Project & Academic Work</h2>
+        <div class="card-container fade-in-section" style="flex-direction:column; align-items:center;">
+
+            <div class="card wide-card edu-card proj-card">
+                <div class="edu-card-photo">
+                    <img src="./portfolio-project.svg" alt="Personal Portfolio Website preview">
+                    <div class="edu-photo-overlay"></div>
+                    <span class="edu-year-badge proj-status-done"><i class="fas fa-check-circle"></i> Completed</span>
+                </div>
+                <div class="edu-card-body">
+                    <span class="edu-eyebrow"><i class="fas fa-globe"></i> WEB PROJECT</span>
+                    <h3>Personal Portfolio Website</h3>
+                    <p>Designed and coded a fully responsive and advanced web profile from scratch using HTML5, CSS3, and JavaScript. Built to showcase academic milestones, dynamic scripts, and real-time interactive cyber tools for assignment verification.</p>
+                    <div class="edu-tags">
+                        <span class="skill-badge">HTML5</span>
+                        <span class="skill-badge">CSS3 Custom Effects</span>
+                        <span class="skill-badge">JavaScript DOM</span>
+                    </div>
+                    <div style="margin-top:15px;">
+                        <a href="https://github.com/pasindulakshitha060-glitch/myfirstRepo.git" target="_blank" class="project-link"><i class="fab fa-github"></i> View Repository</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card wide-card edu-card proj-card">
+                <div class="edu-card-photo">
+                    <img src="./hospital-project.svg" alt="Hospital Management System preview">
+                    <div class="edu-photo-overlay"></div>
+                    <span class="edu-year-badge proj-status-progress"><i class="fas fa-spinner fa-spin"></i> In Progress</span>
+                </div>
+                <div class="edu-card-body">
+                    <span class="edu-eyebrow"><i class="fas fa-hospital"></i> OOP MODULE PROJECT</span>
+                    <h3>Hospital Management System</h3>
+                    <p>Building a Java-based desktop application for the Object-Oriented Programming module, applying core OOP principles such as encapsulation, inheritance, and polymorphism. The system covers patient records, doctor management, appointment scheduling, and billing.</p>
+                    <div class="edu-tags">
+                        <span class="skill-badge">Java</span>
+                        <span class="skill-badge">OOP Design</span>
+                        <span class="skill-badge">Patient Management</span>
+                        <span class="skill-badge">Billing System</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="achievements" class="section">
+        <h2 class="section-title fade-in-section">Achievements</h2>
+        <div class="achv-grid fade-in-section">
+
+            <div class="achv-card achv-highlight">
+                <div class="achv-icon-badge"><i class="fas fa-graduation-cap"></i></div>
+                <h3>BSc (Hons) in Cyber Security</h3>
+                <p>Currently pursuing an Honours degree at SLTC Research University, specializing in information security, programming concepts, and system security practices.</p>
+                <span class="achv-status status-ongoing">Ongoing</span>
+            </div>
+
+            <div class="achv-card">
+                <div class="achv-icon-badge"><i class="fas fa-laptop-code"></i></div>
+                <h3>Portfolio Website Development</h3>
+                <p>Designed and developed a full personal portfolio website with an AI-style chatbot, interactive animations, a skills radar chart, and a live cyber lab.</p>
+                <span class="achv-status status-completed">Completed</span>
+            </div>
+
+            <div class="achv-card">
+                <div class="achv-icon-badge"><i class="fas fa-shield-alt"></i></div>
+                <h3>Cyber Security & Programming Foundations</h3>
+                <p>Gained core insights into threat identification, encryption mechanisms, and secure structural planning, alongside critical algorithmic problem-solving through university coursework.</p>
+                <span class="achv-status status-active">Active</span>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="contact" class="section bg-opacity">
+        <div class="contact-wrapper fade-in-section">
+            <h2 class="section-title">Let's <span style="color: var(--secondary-neon);">Work Together</span></h2>
+            <p class="contact-subtitle">Ready to bring your ideas to life? Let's discuss your project and create something amazing together. I'm always open to new opportunities and collaborations.</p>
+
+            <div class="contact-container">
+                <!-- Send a Message Form -->
+                <div class="contact-form-box">
+                    <h3>Send me a message</h3>
+                    <form id="contact-form" onsubmit="submitForm(event)">
+                        <div class="form-group">
+                            <label for="name">Your Name *</label>
+                            <input type="text" id="name" name="name" required placeholder="Enter your name">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject *</label>
+                            <input type="text" id="subject" name="subject" required placeholder="What's this about?">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Your Message *</label>
+                            <textarea id="message" name="message" rows="4" required placeholder="Tell me about your project..."></textarea>
+                        </div>
+                        <button type="submit" class="btn contact-submit-btn">Send Message →</button>
+                    </form>
+                </div>
+
+                <!-- Contact Information Box -->
+                <div class="contact-info-box">
+                    <h3>Contact Information</h3>
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <label>Email</label>
+                            <p>liyanagepasindu2@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <label>Phone</label>
+                            <p>+94 74 207 3011</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <label>Location</label>
+                            <p>Sri Lanka</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-calendar-check"></i>
+                        <div>
+                            <label>Availability</label>
+                            <p>Available for projects</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Follow Me Section -->
+            <div class="follow-section">
+                <h3>Follow Me</h3>
+                <div class="social-icons">
+                    <a href="https://github.com/pasindulakshitha060-glitch" target="_blank" class="social-icon" title="GitHub">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/pasindu-liyanage-61b579415" target="_blank" class="social-icon" title="LinkedIn">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                    <a href="https://twitter.com" target="_blank" class="social-icon" title="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ready to Start Section -->
+            <div class="ready-section">
+                <h3>Ready to Start Your Project?</h3>
+                <p>Let's collaborate to create something extraordinary. You can reach out directly or I'll contact you within 24 hours.</p>
+                <div class="cta-buttons">
+                    <a href="mailto:liyanagepasindu2@gmail.com" class="btn email-btn"><i class="fas fa-envelope"></i> Email Me Directly</a>
+                    <a href="tel:+94742073011" class="btn call-btn"><i class="fas fa-phone"></i> Call Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Pasindu Liyanage. All Rights Reserved.</p>
+    </footer>
+
+    <div class="chatbot-launcher" id="bot-launcher" onclick="toggleChatbot()">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div class="chatbot-window" id="bot-window">
+        <div class="chatbot-header">
+            <span><i class="fas fa-terminal"></i> CYBER_CORE_AI v1.0</span>
+            <span class="close-btn" onclick="toggleChatbot()"><i class="fas fa-times"></i></span>
+        </div>
+        <div class="chatbot-messages" id="bot-messages">
+            <div class="msg bot">> System check: 100% Secure. Greetings! I am Pasindu's Core AI Assistant. Ask me anything about his projects, university, or tech skills!</div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="bot-input" placeholder="Ask something (e.g., projects, skills)..." onkeypress="handleBotKey(event)">
+            <button onclick="sendBotMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const bodyElement = document.body;
+        themeToggleBtn.addEventListener('click', () => {
+            bodyElement.classList.toggle('light-mode');
+            bodyElement.classList.toggle('dark-mode');
+            themeIcon.classList.toggle('fa-moon');
+            themeIcon.classList.toggle('fa-sun');
+        });
+
+        // Terminal notify fade
+        document.addEventListener('DOMContentLoaded', () => {
+            const notifyBox = document.getElementById('terminal-notify');
+            setTimeout(() => {
+                notifyBox.style.opacity = '0';
+                notifyBox.style.transform = 'translateY(-20px)';
+                setTimeout(() => notifyBox.style.display = 'none', 500);
+            }, 3500);
+        });
+
+        // Space Background
+        const spaceCanvas = document.getElementById('matrix-canvas');
+        const spaceCtx = spaceCanvas.getContext('2d');
+        spaceCanvas.width = window.innerWidth;
+        spaceCanvas.height = window.innerHeight;
+        let stars = [], shootingStars = [], nebulaTime = 0;
+
+        function generateStars() {
+            stars = [];
+            const starCount = Math.floor((spaceCanvas.width * spaceCanvas.height) / 2600);
+            for (let i = 0; i < starCount; i++) {
+                const isHero = Math.random() > 0.96;
+                stars.push({
+                    x: Math.random() * spaceCanvas.width,
+                    y: Math.random() * spaceCanvas.height,
+                    radius: isHero ? (Math.random() * 1.1 + 1.6) : (Math.random() * 1.2 + 0.3),
+                    baseAlpha: isHero ? (Math.random() * 0.3 + 0.7) : (Math.random() * 0.55 + 0.2),
+                    twinkleSpeed: Math.random() * 0.02 + 0.004,
+                    twinklePhase: Math.random() * Math.PI * 2,
+                    hue: Math.random() > 0.8 ? '170, 220, 255' : '255, 255, 255',
+                    hero: isHero,
+                    parallax: Math.random() * 0.6 + 0.2
+                });
+            }
+        }
+
+        function spawnShootingStar() {
+            shootingStars.push({
+                x: Math.random() * spaceCanvas.width,
+                y: Math.random() * spaceCanvas.height * 0.4,
+                vx: -(Math.random() * 6 + 7),
+                vy: Math.random() * 3 + 2,
+                life: 1,
+                length: Math.random() * 80 + 60
+            });
+        }
+        setInterval(() => { if (Math.random() > 0.45) spawnShootingStar(); }, 3200);
+
+        function drawNebula(ctx, w, h, t) {
+            const isLight = bodyElement.classList.contains('light-mode');
+            const drift = (mx, amp) => Math.sin(t * 0.00025 + mx) * amp;
+
+            if (isLight) {
+                // Light mode — clean white/lavender background
+                const base = ctx.createLinearGradient(0, 0, w, h);
+                base.addColorStop(0, '#f0f4ff');
+                base.addColorStop(0.5, '#f8fafc');
+                base.addColorStop(1, '#eef2ff');
+                ctx.fillStyle = base;
+                ctx.fillRect(0, 0, w, h);
+                const blobs = [
+                    { x: w*0.18+drift(1,40), y: h*0.22+drift(2,30), r: Math.max(w,h)*0.42, color:'rgba(112,0,255,0.06)' },
+                    { x: w*0.82+drift(3,35), y: h*0.18+drift(4,25), r: Math.max(w,h)*0.36, color:'rgba(0,180,254,0.05)' },
+                    { x: w*0.5+drift(9,45),  y: h*0.5+drift(10,35), r: Math.max(w,h)*0.3,  color:'rgba(112,0,255,0.04)' }
+                ];
+                blobs.forEach(b => {
+                    const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                    grad.addColorStop(0, b.color);
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+                });
+                return;
+            }
+
+            // Dark mode — original space background
+            const base = ctx.createLinearGradient(0, 0, w, h);
+            base.addColorStop(0, '#05050f');
+            base.addColorStop(0.5, '#080819');
+            base.addColorStop(1, '#020208');
+            ctx.fillStyle = base;
+            ctx.fillRect(0, 0, w, h);
+            const blobs = [
+                { x: w*0.18+drift(1,40), y: h*0.22+drift(2,30), r: Math.max(w,h)*0.42, color:'rgba(0,242,254,0.10)' },
+                { x: w*0.82+drift(3,35), y: h*0.18+drift(4,25), r: Math.max(w,h)*0.36, color:'rgba(112,0,255,0.12)' },
+                { x: w*0.7+drift(5,30),  y: h*0.88+drift(6,20), r: Math.max(w,h)*0.44, color:'rgba(189,0,255,0.08)' },
+                { x: w*0.12+drift(7,25), y: h*0.82+drift(8,30), r: Math.max(w,h)*0.34, color:'rgba(0,242,254,0.07)' },
+                { x: w*0.5+drift(9,45),  y: h*0.5+drift(10,35), r: Math.max(w,h)*0.3,  color:'rgba(255,0,200,0.045)' }
+            ];
+            blobs.forEach(b => {
+                const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                grad.addColorStop(0, b.color);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+            });
+        }
+
+        let mouseParX = 0, mouseParY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseParX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseParY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        generateStars();
+        window.addEventListener('resize', () => {
+            spaceCanvas.width = window.innerWidth;
+            spaceCanvas.height = window.innerHeight;
+            generateStars();
+        });
+
+        let twinkleTick = 0;
+        function animateStars() {
+            nebulaTime += 16;
+            drawNebula(spaceCtx, spaceCanvas.width, spaceCanvas.height, nebulaTime);
+            twinkleTick += 1;
+            stars.forEach(s => {
+                const alpha = s.baseAlpha + Math.sin(twinkleTick * s.twinkleSpeed + s.twinklePhase) * 0.25;
+                const a = Math.max(0, Math.min(1, alpha));
+                const px = s.x + mouseParX * 14 * s.parallax;
+                const py = s.y + mouseParY * 14 * s.parallax;
+                if (s.hero) {
+                    spaceCtx.save();
+                    spaceCtx.shadowBlur = 10;
+                    spaceCtx.shadowColor = `rgba(${s.hue}, ${a})`;
+                    spaceCtx.beginPath();
+                    spaceCtx.arc(px, py, s.radius, 0, Math.PI * 2);
+                    spaceCtx.fillStyle = `rgba(${s.hue}, ${a})`;
+                    spaceCtx.fill();
+                    spaceCtx.globalAlpha = a * 0.5;
+                    spaceCtx.strokeStyle = `rgba(${s.hue}, ${a})`;
+                    spaceCtx.lineWidth = 0.6;
+                    spaceCtx.beginPath();
+                    spaceCtx.moveTo(px - s.radius * 4, py);
+                    spaceCtx.lineTo(px + s.radius * 4, py);
+                    spaceCtx.moveTo(px, py - s.radius * 4);
+                    spaceCtx.lineTo(px, py + s.radius * 4);
+                    spaceCtx.stroke();
+                    spaceCtx.restore();
+                } else {
+                    spaceCtx.beginPath();
+                    spaceCtx.arc(px, py, s.radius, 0, Math.PI * 2);
+                    spaceCtx.fillStyle = `rgba(${s.hue}, ${a})`;
+                    spaceCtx.fill();
+                }
+            });
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const sh = shootingStars[i];
+                const tailX = sh.x - sh.vx * (sh.length / 14);
+                const tailY = sh.y - sh.vy * (sh.length / 14);
+                const grad = spaceCtx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+                grad.addColorStop(0, `rgba(255,255,255,${sh.life})`);
+                grad.addColorStop(0.4, `rgba(0,242,254,${sh.life * 0.5})`);
+                grad.addColorStop(1, 'rgba(0,242,254,0)');
+                spaceCtx.strokeStyle = grad;
+                spaceCtx.lineWidth = 2;
+                spaceCtx.beginPath();
+                spaceCtx.moveTo(sh.x, sh.y);
+                spaceCtx.lineTo(tailX, tailY);
+                spaceCtx.stroke();
+                sh.x += sh.vx; sh.y += sh.vy; sh.life -= 0.012;
+                if (sh.life <= 0) shootingStars.splice(i, 1);
+            }
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // Code Rain
+        const matrixCanvas = document.getElementById('code-rain-canvas');
+        const ctx = matrixCanvas.getContext('2d');
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+        const matrixChars = "01";
+        const fontSize = 18;
+        let drops = [];
+
+        function setupRain() {
+            const columns = Math.floor(matrixCanvas.width / fontSize);
+            drops = [];
+            for (let x = 0; x < columns; x++) {
+                drops.push({
+                    y: Math.random() * matrixCanvas.height,
+                    speed: Math.random() * 0.6 + 0.25,
+                    char: matrixChars.charAt(Math.floor(Math.random() * matrixChars.length)),
+                    changeTimer: Math.random() * 120 + 60
+                });
+            }
+        }
+        setupRain();
+        window.addEventListener('resize', () => {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+            setupRain();
+        });
+
+        function drawCodeRain() {
+            ctx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            const isLight = bodyElement.classList.contains('light-mode');
+            ctx.font = fontSize + 'px monospace';
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = isLight ? 'rgba(112,0,255,0.9)' : 'rgba(0,242,254,0.6)';
+            ctx.fillStyle  = isLight ? 'rgba(112,0,255,0.75)' : 'rgba(0,242,254,0.55)';
+            for (let i = 0; i < drops.length; i++) {
+                const d = drops[i];
+                ctx.fillText(d.char, i * fontSize, d.y);
+                d.y += d.speed;
+                d.changeTimer -= 1;
+                if (d.changeTimer <= 0) {
+                    d.char = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
+                    d.changeTimer = Math.random() * 120 + 60;
+                }
+                if (d.y > matrixCanvas.height + fontSize) {
+                    d.y = -fontSize;
+                    d.speed = Math.random() * 0.6 + 0.25;
+                }
+            }
+            ctx.shadowBlur = 0;
+            requestAnimationFrame(drawCodeRain);
+        }
+        drawCodeRain();
+
+        // Cyber Plexus Network
+        const cyberCanvas = document.getElementById('interactive-cyber-canvas');
+        const cyberCtx = cyberCanvas.getContext('2d');
+        cyberCanvas.width = window.innerWidth;
+        cyberCanvas.height = window.innerHeight;
+        let nodes = [];
+        const maxNodes = 45;
+
+        window.addEventListener('resize', () => {
+            cyberCanvas.width = window.innerWidth;
+            cyberCanvas.height = window.innerHeight;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (nodes.length < maxNodes) {
+                nodes.push({ x: e.clientX, y: e.clientY, vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2, alpha: 1, size: Math.random()*3+2 });
+            } else {
+                let old = nodes.shift();
+                old.x = e.clientX; old.y = e.clientY; old.alpha = 1;
+                nodes.push(old);
+            }
+        });
+
+        function animateCyberNetwork() {
+            cyberCtx.clearRect(0, 0, cyberCanvas.width, cyberCanvas.height);
+            for (let i = 0; i < nodes.length; i++) {
+                let n = nodes[i];
+                n.x += n.vx; n.y += n.vy; n.alpha -= 0.008;
+                if (n.alpha <= 0) { nodes.splice(i, 1); i--; continue; }
+                cyberCtx.beginPath();
+                cyberCtx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
+                cyberCtx.fillStyle = `rgba(0,242,254,${n.alpha})`;
+                cyberCtx.shadowBlur = 10;
+                cyberCtx.shadowColor = '#00f2fe';
+                cyberCtx.fill();
+                cyberCtx.shadowBlur = 0;
+            }
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 110) {
+                        cyberCtx.beginPath();
+                        cyberCtx.moveTo(nodes[i].x, nodes[i].y);
+                        cyberCtx.lineTo(nodes[j].x, nodes[j].y);
+                        const la = Math.min(nodes[i].alpha, nodes[j].alpha) * (1 - dist/110);
+                        cyberCtx.strokeStyle = `rgba(0,242,254,${la*0.4})`;
+                        cyberCtx.lineWidth = 1;
+                        cyberCtx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCyberNetwork);
+        }
+        animateCyberNetwork();
+
+        // Typing Effect
+        const words = ["Cyber Security Student", "Ethical Hacker", "Problem Solver"];
+        let wordIndex = 0, charIndex = 0, isDeleting = false;
+        const typingTarget = document.getElementById('typing-text');
+        function typeEffect() {
+            const currentWord = words[wordIndex];
+            if (isDeleting) { typingTarget.textContent = currentWord.substring(0, charIndex - 1); charIndex--; }
+            else { typingTarget.textContent = currentWord.substring(0, charIndex + 1); charIndex++; }
+            let typeSpeed = isDeleting ? 50 : 100;
+            if (!isDeleting && charIndex === currentWord.length) { typeSpeed = 1500; isDeleting = true; }
+            else if (isDeleting && charIndex === 0) { isDeleting = false; wordIndex = (wordIndex + 1) % words.length; typeSpeed = 500; }
+            setTimeout(typeEffect, typeSpeed);
+        }
+        document.addEventListener("DOMContentLoaded", () => setTimeout(typeEffect, 1000));
+
+        // 3D Card Tilt
+        const card = document.getElementById('tilt-card');
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 35;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(0deg)`;
+        });
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            card.style.transition = "transform 0.5s ease";
+        });
+        card.addEventListener('mouseenter', () => { card.style.transition = "none"; });
+
+        // Terminal
+        const terminalBody = document.getElementById('terminal-body');
+        const terminalInput = document.getElementById('terminal-input');
+        terminalInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') runCommand(); });
+        function runCommand() {
+            const cmd = terminalInput.value.trim().toLowerCase();
+            if (!cmd) return;
+            let reply = '';
+            if (cmd === 'help')        reply = 'Available commands: <br> - <b>about</b>: Learn more about Pasindu<br> - <b>skills</b>: See core tech skills<br> - <b>clear</b>: Clear the screen';
+            else if (cmd === 'about')  reply = 'Pasindu Liyanage is a Cyber Security undergraduate at SLTC, passionate about ethical hacking and coding.';
+            else if (cmd === 'skills') reply = 'Core Skills: Python, Java, HTML/CSS, Network Security, Web Application Security.';
+            else if (cmd === 'clear')  { terminalBody.innerHTML = '<div style="color:#64748b;">[Terminal Cleared]</div>'; terminalInput.value = ''; return; }
+            else reply = `Command not found: '${cmd}'. Type 'help' for options.`;
+            terminalBody.innerHTML += `<div><span style="color:#fff;">guest@pasindu-portfolio:~$</span> ${terminalInput.value}</div>`;
+            terminalBody.innerHTML += `<div style="color:#00ff66; margin-bottom:8px;">> ${reply}</div>`;
+            terminalInput.value = '';
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        // Encryption
+        function encryptText() {
+            const text = document.getElementById('crypto-input').value;
+            if (!text) { alert('Please enter some text first!'); return; }
+            document.getElementById('crypto-output').textContent = btoa(text);
+            document.getElementById('crypto-output').style.color = '#00ff66';
+        }
+        function decryptText() {
+            const text = document.getElementById('crypto-output').textContent;
+            if (text === '...' || !text) { alert('No encrypted text found to decrypt!'); return; }
+            try {
+                document.getElementById('crypto-output').textContent = atob(text);
+                document.getElementById('crypto-output').style.color = 'var(--primary-neon)';
+            } catch(err) {
+                document.getElementById('crypto-output').textContent = "Error: Invalid Cipher text.";
+                document.getElementById('crypto-output').style.color = '#ff5f56';
+            }
+        }
+
+        // Scroll Fade-in
+        const fadeElements = document.querySelectorAll('.fade-in-section');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => scrollObserver.observe(el));
+
+        // Skill Rings
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+        document.querySelectorAll('.skill-ring').forEach(ring => {
+            const fill = ring.querySelector('.ring-fill');
+            fill.style.strokeDasharray = RING_CIRCUMFERENCE;
+            fill.style.strokeDashoffset = RING_CIRCUMFERENCE;
+        });
+        const ringObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const ring = entry.target;
+                    const percent = parseFloat(ring.dataset.percent) || 0;
+                    const fill = ring.querySelector('.ring-fill');
+                    requestAnimationFrame(() => { fill.style.strokeDashoffset = RING_CIRCUMFERENCE - (percent / 100) * RING_CIRCUMFERENCE; });
+                    ringObserver.unobserve(ring);
+                }
+            });
+        }, { threshold: 0.4 });
+        document.querySelectorAll('.skill-ring').forEach(ring => ringObserver.observe(ring));
+
+        // =============================================
+        // Card Spotlight — .card AND .achv-card දෙකම
+        // =============================================
+        document.querySelectorAll('.card, .achv-card').forEach(cardEl => {
+            cardEl.addEventListener('mousemove', (e) => {
+                const rect = cardEl.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                cardEl.style.setProperty('--mx', x + '%');
+                cardEl.style.setProperty('--my', y + '%');
+            });
+        });
+
+        // Contact Form Submission
+        function submitForm(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Create mailto link with form data
+            const mailtoLink = `mailto:liyanagepasindu2@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`)}`;
+            window.location.href = mailtoLink;
+            
+            // Reset form
+            document.getElementById('contact-form').reset();
+            alert('Thank you for your message! Opening your email client...');
+        }
+
+        // Chatbot
+        const botWindow = document.getElementById('bot-window');
+        const botMessages = document.getElementById('bot-messages');
+        const botInput = document.getElementById('bot-input');
+        function toggleChatbot() {
+            botWindow.style.display = (botWindow.style.display === 'none' || !botWindow.style.display) ? 'flex' : 'none';
+        }
+        function handleBotKey(e) { if (e.key === 'Enter') sendBotMessage(); }
+        function sendBotMessage() {
+            const query = botInput.value.trim();
+            if (!query) return;
+            botMessages.innerHTML += `<div class="msg user">${query}</div>`;
+            botInput.value = '';
+            botMessages.scrollTop = botMessages.scrollHeight;
+            setTimeout(() => {
+                let response = "";
+                const q = query.toLowerCase();
+                if      (q.includes('who') || q.includes('about') || q.includes('pasindu'))              response = "> Pasindu Liyanage is a 1st year Cyber Security undergraduate at SLTC Research University. He's into ethical hacking, code security, and scripting.";
+                else if (q.includes('project') || q.includes('work') || q.includes('hospital'))          response = "> Pasindu built this portfolio from scratch using HTML5, CSS3 & JS. He's also building a Hospital Management System in Java for his OOP module.";
+                else if (q.includes('skill') || q.includes('know') || q.includes('language'))            response = "> Core Stack: Python, Java, JavaScript, HTML5/CSS3, Network Auditing, Basics of Cryptography.";
+                else if (q.includes('university') || q.includes('sltc') || q.includes('campus'))         response = "> He studies at SLTC Research University, enrolled in BSc (Hons) in Cyber Security.";
+                else if (q.includes('contact') || q.includes('email') || q.includes('linkedin'))         response = "> Reach him at liyanagepasindu2@gmail.com or via LinkedIn and GitHub in the contact section!";
+                else if (q.includes('hi') || q.includes('hello') || q.includes('hey'))                   response = "> Connection verified. Active. How can I assist you today?";
+                else response = "> Command accepted. Try asking about 'projects', 'skills', 'university', or 'about pasindu'.";
+                botMessages.innerHTML += `<div class="msg bot">${response}</div>`;
+                botMessages.scrollTop = botMessages.scrollHeight;
+            }, 600);
+        }
+    </script>
+</body>
+</html>
